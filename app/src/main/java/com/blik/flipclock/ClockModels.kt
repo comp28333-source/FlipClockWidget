@@ -60,7 +60,12 @@ data class ClockSettings(
     val datePosition: DatePosition = DatePosition.BOTTOM,
     val dateFormat: DateFormatPreset = DateFormatPreset.SHORT_DAY_MONTH,
     val showAlarmBadge: Boolean = true,
-    val condensedDigits: Boolean = true
+    val condensedDigits: Boolean = true,
+    val autoDigitSize: Boolean = false,
+    val widgetDigitSp: Int = 72,
+    val dateSizeSp: Int = 14,
+    val cardGapDp: Int = 6,
+    val widgetPaddingDp: Int = 6
 )
 
 @Serializable
@@ -70,7 +75,7 @@ data class AlarmItem(
     val minute: Int,
     val enabled: Boolean = true,
     val label: String = "Будильник",
-    val repeatDays: Set<Int> = emptySet(), // 1 = Пн .. 7 = Вс
+    val repeatDays: Set<Int> = emptySet(),
     val vibrate: Boolean = true,
     val soundUri: String? = null
 )

@@ -80,12 +80,18 @@ fun FlipClockDisplay(
         contentAlignment = Alignment.Center
     ) {
         val cards = if (settings.showSeconds) 3 else 2
-        val gap = if (compact) 8.dp else 12.dp
+        val gap = if (compact) (settings.cardGapDp * 0.8f).dp else settings.cardGapDp.dp
         val maxCardW = (maxWidth - gap * (cards - 1) - 16.dp) / cards
-        val maxCardH = if (compact) 120.dp else (maxHeight * 0.62f).coerceIn(100.dp, 260.dp)
-        val cardSide = minOf(maxCardW, maxCardH).coerceIn(64.dp, 240.dp)
-        val fontSize = (cardSide.value * 0.56f).sp
-        val dateFontSize = if (compact) 13.sp else 16.sp
+        val maxCardH = if (compact) 118.dp else (maxHeight * 0.68f).coerceIn(100.dp, 280.dp)
+        val cardSide = minOf(maxCardW, maxCardH).coerceIn(64.dp, 260.dp)
+        val fontSize = if (compact) {
+            val ratio = (settings.widgetDigitSp / 72f).coerceIn(0.6f, 1.3f)
+            (cardSide.value * 0.72f * ratio).coerceIn(28f, cardSide.value * 0.88f).sp
+        } else {
+            val ratio = if (settings.autoDigitSize) 1.0f else (settings.widgetDigitSp / 72f).coerceIn(0.55f, 1.45f)
+            (cardSide.value * 0.72f * ratio).coerceIn(32f, cardSide.value * 0.92f).sp
+        }
+        val dateFontSize = settings.dateSizeSp.coerceIn(10, if (compact) 20 else 32).sp
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -97,7 +103,7 @@ fun FlipClockDisplay(
                     color = Color(settings.dateColor),
                     fontSize = dateFontSize,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(bottom = 10.dp)
+                    modifier = Modifier.padding(bottom = 8.dp)
                 )
             }
 
@@ -131,7 +137,7 @@ fun FlipClockDisplay(
             val showAlarm = settings.showAlarmBadge && nextAlarmText != null
             if (showBottomDate || showAlarm) {
                 Row(
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -201,7 +207,6 @@ private fun FlipCard(
             .clip(shape),
         contentAlignment = Alignment.Center
     ) {
-        // Static top half: new value
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -212,7 +217,6 @@ private fun FlipCard(
             Text(text = currentValue, style = textStyle, maxLines = 1)
         }
 
-        // Static bottom half: previous value until flip finishes
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -223,7 +227,6 @@ private fun FlipCard(
             Text(text = if (progress < 1f) prevValue else currentValue, style = textStyle, maxLines = 1)
         }
 
-        // Animated top flap (0..0.5)
         if (progress < 0.5f) {
             val angle = -(progress * 2f) * 90f
             Box(
@@ -242,7 +245,6 @@ private fun FlipCard(
             }
         }
 
-        // Animated bottom flap (0.5..1.0)
         if (progress in 0.5f..0.999f) {
             val angle = (1f - (progress - 0.5f) * 2f) * 90f
             Box(

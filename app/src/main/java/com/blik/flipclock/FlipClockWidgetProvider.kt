@@ -15,6 +15,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class FlipClockWidgetProvider : AppWidgetProvider() {
 
@@ -59,6 +60,7 @@ class FlipClockWidgetProvider : AppWidgetProvider() {
             nextAlarm: String?
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_flip_clock)
+            val density = context.resources.displayMetrics.density
 
             val launchIntent = Intent(context, MainActivity::class.java)
             val pi = PendingIntent.getActivity(
@@ -69,16 +71,37 @@ class FlipClockWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_root, pi)
 
+            val padPx = (settings.widgetPaddingDp * density).roundToInt()
+            views.setViewPadding(R.id.widget_content, padPx, padPx, padPx, padPx)
+
+            val halfGapPx = ((settings.cardGapDp * density) / 2f).roundToInt()
+            views.setViewPadding(R.id.card_hours, 0, 0, halfGapPx, 0)
+            views.setViewPadding(
+                R.id.card_minutes,
+                halfGapPx,
+                0,
+                if (settings.showSeconds) halfGapPx else 0,
+                0
+            )
+            views.setViewPadding(R.id.card_seconds, halfGapPx, 0, 0, 0)
+
             val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 280).coerceAtLeast(120)
             val minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110).coerceAtLeast(64)
 
             val cardsCount = if (settings.showSeconds) 3 else 2
             val hasTopDate = settings.datePosition == DatePosition.TOP
             val hasBottomRow = settings.datePosition == DatePosition.BOTTOM || (settings.showAlarmBadge && nextAlarm != null)
-            val reservedH = (if (hasTopDate) 24 else 0) + (if (hasBottomRow) 24 else 0) + 16
+            val reservedH = (if (hasTopDate) settings.dateSizeSp + 8 else 0) +
+                (if (hasBottomRow) settings.dateSizeSp + 8 else 0) +
+                settings.widgetPaddingDp * 2
             val availH = (minHeightDp - reservedH).coerceAtLeast(44)
-            val availCardW = ((minWidthDp - 16 - (cardsCount - 1) * 6) / cardsCount).coerceAtLeast(40)
-            val textSp = min(availH * 0.64f, availCardW * 0.56f).coerceIn(22f, 76f)
+            val availCardW = ((minWidthDp - settings.widgetPaddingDp * 2 - (cardsCount - 1) * settings.cardGapDp) / cardsCount).coerceAtLeast(40)
+
+            val textSp = if (settings.autoDigitSize) {
+                min(availH * 0.82f, availCardW * 0.72f).coerceIn(28f, 140f)
+            } else {
+                settings.widgetDigitSp.toFloat().coerceIn(24f, 160f)
+            }
 
             val cardArgb = applyAlpha(settings.cardColor.toInt(), settings.cardAlpha)
             val digitArgb = settings.digitColor.toInt()
@@ -105,8 +128,7 @@ class FlipClockWidgetProvider : AppWidgetProvider() {
             views.setCharSequence(R.id.clock_seconds, "setFormat24Hour", "ss")
             views.setCharSequence(R.id.clock_seconds, "setFormat12Hour", "ss")
 
-            val clocks = listOf(R.id.clock_hours, R.id.clock_minutes, R.id.clock_seconds)
-            for (cId in clocks) {
+            for (cId in listOf(R.id.clock_hours, R.id.clock_minutes, R.id.clock_seconds)) {
                 views.setTextColor(cId, digitArgb)
                 views.setTextViewTextSize(cId, TypedValue.COMPLEX_UNIT_SP, textSp)
             }
@@ -123,13 +145,17 @@ class FlipClockWidgetProvider : AppWidgetProvider() {
             )
 
             val pattern = settings.dateFormat.pattern
+            val dateSp = settings.dateSizeSp.toFloat().coerceIn(10f, 32f)
+
             views.setCharSequence(R.id.widget_date_top, "setFormat24Hour", pattern)
             views.setCharSequence(R.id.widget_date_top, "setFormat12Hour", pattern)
             views.setTextColor(R.id.widget_date_top, dateArgb)
+            views.setTextViewTextSize(R.id.widget_date_top, TypedValue.COMPLEX_UNIT_SP, dateSp)
 
             views.setCharSequence(R.id.widget_date_bottom, "setFormat24Hour", pattern)
             views.setCharSequence(R.id.widget_date_bottom, "setFormat12Hour", pattern)
             views.setTextColor(R.id.widget_date_bottom, dateArgb)
+            views.setTextViewTextSize(R.id.widget_date_bottom, TypedValue.COMPLEX_UNIT_SP, dateSp)
 
             views.setViewVisibility(
                 R.id.widget_date_top,
@@ -144,6 +170,7 @@ class FlipClockWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_alarm_badge, View.VISIBLE)
                 views.setTextViewText(R.id.widget_alarm_badge, "⏰ $nextAlarm")
                 views.setTextColor(R.id.widget_alarm_badge, settings.accentColor.toInt())
+                views.setTextViewTextSize(R.id.widget_alarm_badge, TypedValue.COMPLEX_UNIT_SP, dateSp)
             } else {
                 views.setViewVisibility(R.id.widget_alarm_badge, View.GONE)
             }

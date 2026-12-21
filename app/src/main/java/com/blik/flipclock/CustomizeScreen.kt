@@ -109,6 +109,41 @@ fun CustomizeScreen(
             }
         }
 
+        SectionTitle("Размеры шрифта и отступы")
+        SettingSwitch("Авторазмер цифр под виджет", settings.autoDigitSize) {
+            onUpdate(settings.copy(autoDigitSize = it))
+        }
+        if (!settings.autoDigitSize) {
+            SliderRow(
+                "Размер цифр на виджете: ${settings.widgetDigitSp} sp",
+                settings.widgetDigitSp.toFloat(),
+                24f..160f
+            ) {
+                onUpdate(settings.copy(widgetDigitSp = it.roundToInt()))
+            }
+        }
+        SliderRow(
+            "Размер шрифта даты: ${settings.dateSizeSp} sp",
+            settings.dateSizeSp.toFloat(),
+            10f..32f
+        ) {
+            onUpdate(settings.copy(dateSizeSp = it.roundToInt()))
+        }
+        SliderRow(
+            "Зазор между карточками: ${settings.cardGapDp} dp",
+            settings.cardGapDp.toFloat(),
+            0f..20f
+        ) {
+            onUpdate(settings.copy(cardGapDp = it.roundToInt()))
+        }
+        SliderRow(
+            "Отступ от краёв виджета: ${settings.widgetPaddingDp} dp",
+            settings.widgetPaddingDp.toFloat(),
+            0f..20f
+        ) {
+            onUpdate(settings.copy(widgetPaddingDp = it.roundToInt()))
+        }
+
         SectionTitle("Формат времени и карточки")
         SettingSwitch("Показывать секунды (ЧЧ:ММ:СС)", settings.showSeconds) {
             onUpdate(settings.copy(showSeconds = it))
@@ -171,7 +206,7 @@ fun CustomizeScreen(
             }
         }
 
-        SectionTitle("Тонкая настройка цветов и геометрии")
+        SectionTitle("Цвета и прозрачность")
         ColorPickerRow("Цвет карточки", settings.cardColor) {
             onUpdate(settings.copy(themeId = "custom", cardColor = it))
         }
@@ -184,11 +219,14 @@ fun CustomizeScreen(
         ColorPickerRow("Цвет линии", settings.dividerColor) {
             onUpdate(settings.copy(themeId = "custom", dividerColor = it))
         }
+        ColorPickerRow("Цвет фона виджета и экрана", settings.appBgColor) {
+            onUpdate(settings.copy(themeId = "custom", appBgColor = it))
+        }
 
         SliderRow("Скругление углов: ${settings.cardCornerDp} dp", settings.cardCornerDp.toFloat(), 0f..28f) {
             onUpdate(settings.copy(cardCornerDp = it.roundToInt()))
         }
-        SliderRow("Прозрачность карточек: ${(settings.cardAlpha * 100).roundToInt()}%", settings.cardAlpha, 0.25f..1.0f) {
+        SliderRow("Прозрачность карточек: ${(settings.cardAlpha * 100).roundToInt()}%", settings.cardAlpha, 0.0f..1.0f) {
             onUpdate(settings.copy(cardAlpha = it))
         }
         SliderRow("Фон виджета: ${(settings.widgetBgAlpha * 100).roundToInt()}%", settings.widgetBgAlpha, 0.0f..1.0f) {

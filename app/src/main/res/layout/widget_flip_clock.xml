@@ -12,11 +12,12 @@
         android:contentDescription="@null" />
 
     <LinearLayout
+        android:id="@+id/widget_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="6dp">
 
         <TextClock
             android:id="@+id/widget_date_top"
@@ -28,7 +29,7 @@
             android:format24Hour="EEE, d MMM"
             android:maxLines="1"
             android:textColor="#9CA3AF"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:visibility="gone" />
 
         <LinearLayout
@@ -42,7 +43,8 @@
                 android:id="@+id/card_hours"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:paddingEnd="3dp">
 
                 <ImageView
                     android:id="@+id/card_bg_hours"
@@ -63,7 +65,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="#DADADC"
-                    android:textSize="48sp"
+                    android:textSize="72sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -79,8 +81,9 @@
                 android:id="@+id/card_minutes"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:paddingStart="3dp"
+                android:paddingEnd="3dp">
 
                 <ImageView
                     android:id="@+id/card_bg_minutes"
@@ -101,7 +104,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="#DADADC"
-                    android:textSize="48sp"
+                    android:textSize="72sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -117,8 +120,8 @@
                 android:id="@+id/card_seconds"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:paddingStart="3dp">
 
                 <ImageView
                     android:id="@+id/card_bg_seconds"
@@ -139,7 +142,7 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="#DADADC"
-                    android:textSize="48sp"
+                    android:textSize="72sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -169,7 +172,7 @@
                 android:format24Hour="EEE, d MMM"
                 android:maxLines="1"
                 android:textColor="#9CA3AF"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:visibility="visible" />
 
             <TextView
@@ -179,7 +182,7 @@
                 android:layout_marginStart="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textSize="12sp"
+                android:textSize="14sp"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
