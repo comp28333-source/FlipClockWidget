@@ -86,8 +86,11 @@ class FlipClockWidgetProvider : AppWidgetProvider() {
             val dateArgb = settings.dateColor.toInt()
             val bgArgb = applyAlpha(settings.appBgColor.toInt(), settings.widgetBgAlpha)
 
-            val cardBmp = createRoundedRectBitmap(240, 240, settings.cardCornerDp * 2.4f, cardArgb)
-            val bgBmp = createRoundedRectBitmap(240, 160, (settings.cardCornerDp + 6) * 1.8f, bgArgb)
+            val cardW = 112
+            val cardH = ((112f * availH / availCardW.toFloat()).toInt()).coerceIn(72, 160)
+            val cornerPx = settings.cardCornerDp * (cardW / availCardW.toFloat())
+            val cardBmp = createRoundedRectBitmap(cardW, cardH, cornerPx, cardArgb)
+            val bgBmp = createRoundedRectBitmap(128, 84, (settings.cardCornerDp + 6) * 0.8f, bgArgb)
 
             views.setImageViewBitmap(R.id.widget_bg_image, bgBmp)
             views.setImageViewBitmap(R.id.card_bg_hours, cardBmp)
@@ -114,9 +117,10 @@ class FlipClockWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(dId, divVis)
             }
 
-            val secVis = if (settings.showSeconds) View.VISIBLE else View.GONE
-            views.setViewVisibility(R.id.card_seconds, secVis)
-            views.setViewVisibility(R.id.gap_seconds, secVis)
+            views.setViewVisibility(
+                R.id.card_seconds,
+                if (settings.showSeconds) View.VISIBLE else View.GONE
+            )
 
             val pattern = settings.dateFormat.pattern
             views.setCharSequence(R.id.widget_date_top, "setFormat24Hour", pattern)
