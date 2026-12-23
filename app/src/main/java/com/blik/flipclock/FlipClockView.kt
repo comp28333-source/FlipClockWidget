@@ -3,6 +3,7 @@ package com.blik.flipclock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -12,8 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -31,12 +33,36 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val TopHalfShape = GenericShape { size, _ ->
-    addRect(Rect(0f, 0f, size.width, size.height / 2f))
+private fun topHalfRoundedShape(cornerPx: Float) = GenericShape { size, _ ->
+    val r = cornerPx.coerceIn(0f, minOf(size.width, size.height / 2f))
+    addRoundRect(
+        RoundRect(
+            left = 0f,
+            top = 0f,
+            right = size.width,
+            bottom = size.height / 2f,
+            topLeftCornerRadius = CornerRadius(r, r),
+            topRightCornerRadius = CornerRadius(r, r),
+            bottomLeftCornerRadius = CornerRadius.Zero,
+            bottomRightCornerRadius = CornerRadius.Zero
+        )
+    )
 }
 
-private val BottomHalfShape = GenericShape { size, _ ->
-    addRect(Rect(0f, size.height / 2f, size.width, size.height))
+private fun bottomHalfRoundedShape(cornerPx: Float) = GenericShape { size, _ ->
+    val r = cornerPx.coerceIn(0f, minOf(size.width, size.height / 2f))
+    addRoundRect(
+        RoundRect(
+            left = 0f,
+            top = size.height / 2f,
+            right = size.width,
+            bottom = size.height,
+            topLeftCornerRadius = CornerRadius.Zero,
+            topRightCornerRadius = CornerRadius.Zero,
+            bottomLeftCornerRadius = CornerRadius(r, r),
+            bottomRightCornerRadius = CornerRadius(r, r)
+        )
+    )
 }
 
 @Composable
@@ -111,25 +137,10 @@ fun FlipClockDisplay(
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FlipCard(
-                    value = hourStr,
-                    cardSize = cardSide,
-                    fontSize = fontSize,
-                    settings = settings
-                )
-                FlipCard(
-                    value = minStr,
-                    cardSize = cardSide,
-                    fontSize = fontSize,
-                    settings = settings
-                )
+                FlipCard(value = hourStr, cardSize = cardSide, fontSize = fontSize, settings = settings)
+                FlipCard(value = minStr, cardSize = cardSide, fontSize = fontSize, settings = settings)
                 if (settings.showSeconds) {
-                    FlipCard(
-                        value = secStr,
-                        cardSize = cardSide,
-                        fontSize = fontSize,
-                        settings = settings
-                    )
+                    FlipCard(value = secStr, cardSize = cardSide, fontSize = fontSize, settings = settings)
                 }
             }
 
@@ -179,17 +190,26 @@ private fun FlipCard(
             prevValue = currentValue
             currentValue = value
             anim.snapTo(0f)
-            anim.animateTo(1f, animationSpec = tween(durationMillis = 320))
+            anim.animateTo(1f, animationSpec = tween(durationMillis = 360))
             prevValue = currentValue
         }
     }
 
     val progress = anim.value
+    val density = LocalDensity.current
+    val cornerPx = with(density) { settings.cardCornerDp.dp.toPx() }
+    val camDist = with(density) { 18f * density }
+    val topShape = remember(cornerPx) { topHalfRoundedShape(cornerPx) }
+    val bottomShape = remember(cornerPx) { bottomHalfRoundedShape(cornerPx) }
+
     val cardColor = Color(settings.cardColor).copy(alpha = settings.cardAlpha.coerceIn(0.15f, 1f))
+    val topBrush = Brush.verticalGradient(
+        colors = listOf(cardColor, cardColor.copy(alpha = (cardColor.alpha * 0.96f)))
+    )
+    val bottomBrush = Brush.verticalGradient(
+        colors = listOf(cardColor, Color.Black.copy(alpha = 0.25f * cardColor.alpha).let { cardColor })
+    )
     val digitColor = Color(settings.digitColor)
-    val dividerColor = Color(settings.dividerColor)
-    val shape = RoundedCornerShape(settings.cardCornerDp.dp)
-    val camDist = with(LocalDensity.current) { 14f * density }
 
     val textStyle = TextStyle(
         color = digitColor,
@@ -204,31 +224,45 @@ private fun FlipCard(
     Box(
         modifier = Modifier
             .size(width = cardSize, height = cardSize * 1.06f)
-            .clip(shape),
+            .border(
+                width = 1.dp,
+                color = Color.White.copy(alpha = 0.12f * settings.cardAlpha),
+                shape = RoundedCornerShape(settings.cardCornerDp.dp)
+            ),
         contentAlignment = Alignment.Center
     ) {
+        // Static top half: new value
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(TopHalfShape)
-                .background(cardColor),
+                .graphicsLayer {
+                    shape = topShape
+                    clip = true
+                }
+                .background(topBrush),
             contentAlignment = Alignment.Center
         ) {
             Text(text = currentValue, style = textStyle, maxLines = 1)
         }
 
+        // Static bottom half: previous value until flip finishes
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(BottomHalfShape)
-                .background(cardColor),
+                .graphicsLayer {
+                    shape = bottomShape
+                    clip = true
+                }
+                .background(bottomBrush),
             contentAlignment = Alignment.Center
         ) {
             Text(text = if (progress < 1f) prevValue else currentValue, style = textStyle, maxLines = 1)
         }
 
+        // Top flap folding down from top to center rod (0..0.5)
         if (progress < 0.5f) {
-            val angle = -(progress * 2f) * 90f
+            val t = progress * 2f
+            val angle = -t * 90f
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -236,17 +270,25 @@ private fun FlipCard(
                         rotationX = angle
                         cameraDistance = camDist
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
+                        shape = topShape
+                        clip = true
                     }
-                    .clip(TopHalfShape)
-                    .background(cardColor),
+                    .background(topBrush),
                 contentAlignment = Alignment.Center
             ) {
                 Text(text = prevValue, style = textStyle, maxLines = 1)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.45f * t))
+                )
             }
         }
 
+        // Bottom flap unfolding from center rod down to bottom (0.5..1.0)
         if (progress in 0.5f..0.999f) {
-            val angle = (1f - (progress - 0.5f) * 2f) * 90f
+            val t = (progress - 0.5f) * 2f
+            val angle = (1f - t) * 90f
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -254,22 +296,54 @@ private fun FlipCard(
                         rotationX = angle
                         cameraDistance = camDist
                         transformOrigin = TransformOrigin(0.5f, 0.5f)
+                        shape = bottomShape
+                        clip = true
                     }
-                    .clip(BottomHalfShape)
-                    .background(cardColor),
+                    .background(bottomBrush),
                 contentAlignment = Alignment.Center
             ) {
                 Text(text = currentValue, style = textStyle, maxLines = 1)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.35f * (1f - t)))
+                )
             }
         }
 
+        // Sleek 3D metallic hinge bar & side clamps across center
         if (settings.showDivider) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(2.dp)
-                    .background(dividerColor)
                     .align(Alignment.Center)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color(0xFFA1A7B3).copy(alpha = 0.6f),
+                                Color(settings.dividerColor)
+                            )
+                        )
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .size(width = 6.dp, height = 14.dp)
+                    .background(
+                        Brush.verticalGradient(listOf(Color(0xFF9CA3AF), Color(0xFF1F242D))),
+                        RoundedCornerShape(2.dp)
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(width = 6.dp, height = 14.dp)
+                    .background(
+                        Brush.verticalGradient(listOf(Color(0xFF9CA3AF), Color(0xFF1F242D))),
+                        RoundedCornerShape(2.dp)
+                    )
             )
         }
     }
