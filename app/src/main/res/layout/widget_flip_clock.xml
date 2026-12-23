@@ -39,174 +39,117 @@
             android:gravity="center"
             android:orientation="horizontal">
 
-            <!-- HOURS -->
-            <LinearLayout
+            <FrameLayout
                 android:id="@+id/card_hours"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:orientation="vertical"
                 android:paddingEnd="3dp">
 
-                <ViewFlipper
-                    android:id="@+id/vf_hours_top"
+                <ImageView
+                    android:id="@+id/card_bg_hours"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:inAnimation="@anim/flip_top_in"
-                    android:outAnimation="@anim/flip_top_out">
-                    <ImageView
-                        android:id="@+id/img_hours_top_a"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                    <ImageView
-                        android:id="@+id/img_hours_top_b"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                </ViewFlipper>
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_card_default"
+                    android:contentDescription="@null" />
 
-                <ViewFlipper
-                    android:id="@+id/vf_hours_bot"
+                <TextClock
+                    android:id="@+id/clock_hours"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:inAnimation="@anim/flip_bottom_in"
-                    android:outAnimation="@anim/flip_bottom_out">
-                    <ImageView
-                        android:id="@+id/img_hours_bot_a"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                    <ImageView
-                        android:id="@+id/img_hours_bot_b"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                </ViewFlipper>
-            </LinearLayout>
+                    android:layout_height="match_parent"
+                    android:fontFamily="sans-serif-condensed"
+                    android:format12Hour="hh"
+                    android:format24Hour="HH"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="#DADADC"
+                    android:textSize="72sp"
+                    android:textStyle="bold" />
 
-            <!-- MINUTES -->
-            <LinearLayout
+                <ImageView
+                    android:id="@+id/hinge_hours"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:contentDescription="@null" />
+            </FrameLayout>
+
+            <FrameLayout
                 android:id="@+id/card_minutes"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:orientation="vertical"
                 android:paddingStart="3dp"
                 android:paddingEnd="3dp">
 
-                <ViewFlipper
-                    android:id="@+id/vf_minutes_top"
+                <ImageView
+                    android:id="@+id/card_bg_minutes"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:inAnimation="@anim/flip_top_in"
-                    android:outAnimation="@anim/flip_top_out">
-                    <ImageView
-                        android:id="@+id/img_minutes_top_a"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                    <ImageView
-                        android:id="@+id/img_minutes_top_b"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                </ViewFlipper>
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_card_default"
+                    android:contentDescription="@null" />
 
-                <ViewFlipper
-                    android:id="@+id/vf_minutes_bot"
+                <TextClock
+                    android:id="@+id/clock_minutes"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:inAnimation="@anim/flip_bottom_in"
-                    android:outAnimation="@anim/flip_bottom_out">
-                    <ImageView
-                        android:id="@+id/img_minutes_bot_a"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                    <ImageView
-                        android:id="@+id/img_minutes_bot_b"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                </ViewFlipper>
-            </LinearLayout>
+                    android:layout_height="match_parent"
+                    android:fontFamily="sans-serif-condensed"
+                    android:format12Hour="mm"
+                    android:format24Hour="mm"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="#DADADC"
+                    android:textSize="72sp"
+                    android:textStyle="bold" />
 
-            <!-- SECONDS -->
-            <LinearLayout
+                <ImageView
+                    android:id="@+id/hinge_minutes"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:contentDescription="@null" />
+            </FrameLayout>
+
+            <FrameLayout
                 android:id="@+id/card_seconds"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:orientation="vertical"
                 android:paddingStart="3dp">
 
-                <ViewFlipper
-                    android:id="@+id/vf_seconds_top"
+                <ImageView
+                    android:id="@+id/card_bg_seconds"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:inAnimation="@anim/flip_top_in"
-                    android:outAnimation="@anim/flip_top_out">
-                    <ImageView
-                        android:id="@+id/img_seconds_top_a"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                    <ImageView
-                        android:id="@+id/img_seconds_top_b"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                </ViewFlipper>
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_card_default"
+                    android:contentDescription="@null" />
 
-                <ViewFlipper
-                    android:id="@+id/vf_seconds_bot"
+                <TextClock
+                    android:id="@+id/clock_seconds"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:inAnimation="@anim/flip_bottom_in"
-                    android:outAnimation="@anim/flip_bottom_out">
-                    <ImageView
-                        android:id="@+id/img_seconds_bot_a"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                    <ImageView
-                        android:id="@+id/img_seconds_bot_b"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_card_default"
-                        android:contentDescription="@null" />
-                </ViewFlipper>
-            </LinearLayout>
+                    android:layout_height="match_parent"
+                    android:fontFamily="sans-serif-condensed"
+                    android:format12Hour="ss"
+                    android:format24Hour="ss"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textColor="#DADADC"
+                    android:textSize="72sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/hinge_seconds"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:contentDescription="@null" />
+            </FrameLayout>
         </LinearLayout>
 
         <LinearLayout

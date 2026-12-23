@@ -196,6 +196,7 @@ private fun FlipCard(
     }
 
     val progress = anim.value
+    val isFlipping = progress < 1f && prevValue != currentValue
     val densityObj = LocalDensity.current
     val cornerPx = with(densityObj) { settings.cardCornerDp.dp.toPx() }
     val camDist = 18f * densityObj.density
@@ -236,6 +237,7 @@ private fun FlipCard(
             ),
         contentAlignment = Alignment.Center
     ) {
+        // Static top half: new value
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -249,6 +251,7 @@ private fun FlipCard(
             Text(text = currentValue, style = textStyle, maxLines = 1)
         }
 
+        // Static bottom half: previous value while flipping, then currentValue
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -259,11 +262,12 @@ private fun FlipCard(
                 .background(bottomBrush),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = if (progress < 1f) prevValue else currentValue, style = textStyle, maxLines = 1)
+            Text(text = if (isFlipping) prevValue else currentValue, style = textStyle, maxLines = 1)
         }
 
-        if (progress < 0.5f) {
-            val t = progress * 2f
+        // Top flap folding down (0..0.5)
+        if (isFlipping && progress < 0.5f) {
+            val t = (progress * 2f).coerceIn(0f, 1f)
             val angle = -t * 90f
             Box(
                 modifier = Modifier
@@ -287,8 +291,9 @@ private fun FlipCard(
             }
         }
 
-        if (progress in 0.5f..0.999f) {
-            val t = (progress - 0.5f) * 2f
+        // Bottom flap unfolding from center down (0.5..1.0)
+        if (isFlipping && progress >= 0.5f) {
+            val t = ((progress - 0.5f) * 2f).coerceIn(0f, 1f)
             val angle = (1f - t) * 90f
             Box(
                 modifier = Modifier
@@ -312,6 +317,7 @@ private fun FlipCard(
             }
         }
 
+        // Sleek 3D metallic hinge rod & side clamps
         if (settings.showDivider) {
             Box(
                 modifier = Modifier
