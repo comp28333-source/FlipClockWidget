@@ -65,7 +65,8 @@ data class ClockSettings(
     val widgetDigitSp: Int = 72,
     val dateSizeSp: Int = 14,
     val cardGapDp: Int = 6,
-    val widgetPaddingDp: Int = 6
+    val widgetPaddingDp: Int = 6,
+    val liveWidgetFlip: Boolean = true
 )
 
 @Serializable

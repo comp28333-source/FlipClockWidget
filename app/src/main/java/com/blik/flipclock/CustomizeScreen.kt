@@ -145,6 +145,9 @@ fun CustomizeScreen(
         }
 
         SectionTitle("Формат времени и карточки")
+        SettingSwitch("3D-анимация перекида на виджете", settings.liveWidgetFlip) {
+            onUpdate(settings.copy(liveWidgetFlip = it))
+        }
         SettingSwitch("Показывать секунды (ЧЧ:ММ:СС)", settings.showSeconds) {
             onUpdate(settings.copy(showSeconds = it))
         }
