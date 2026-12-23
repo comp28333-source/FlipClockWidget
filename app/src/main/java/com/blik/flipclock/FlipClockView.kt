@@ -196,18 +196,23 @@ private fun FlipCard(
     }
 
     val progress = anim.value
-    val density = LocalDensity.current
-    val cornerPx = with(density) { settings.cardCornerDp.dp.toPx() }
-    val camDist = with(density) { 18f * density }
+    val densityObj = LocalDensity.current
+    val cornerPx = with(densityObj) { settings.cardCornerDp.dp.toPx() }
+    val camDist = 18f * densityObj.density
     val topShape = remember(cornerPx) { topHalfRoundedShape(cornerPx) }
     val bottomShape = remember(cornerPx) { bottomHalfRoundedShape(cornerPx) }
 
     val cardColor = Color(settings.cardColor).copy(alpha = settings.cardAlpha.coerceIn(0.15f, 1f))
     val topBrush = Brush.verticalGradient(
-        colors = listOf(cardColor, cardColor.copy(alpha = (cardColor.alpha * 0.96f)))
+        colors = listOf(cardColor, cardColor.copy(alpha = cardColor.alpha * 0.94f))
+    )
+    val bottomColorDark = cardColor.copy(
+        red = cardColor.red * 0.85f,
+        green = cardColor.green * 0.85f,
+        blue = cardColor.blue * 0.85f
     )
     val bottomBrush = Brush.verticalGradient(
-        colors = listOf(cardColor, Color.Black.copy(alpha = 0.25f * cardColor.alpha).let { cardColor })
+        colors = listOf(cardColor, bottomColorDark)
     )
     val digitColor = Color(settings.digitColor)
 
@@ -231,7 +236,6 @@ private fun FlipCard(
             ),
         contentAlignment = Alignment.Center
     ) {
-        // Static top half: new value
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -245,7 +249,6 @@ private fun FlipCard(
             Text(text = currentValue, style = textStyle, maxLines = 1)
         }
 
-        // Static bottom half: previous value until flip finishes
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -259,7 +262,6 @@ private fun FlipCard(
             Text(text = if (progress < 1f) prevValue else currentValue, style = textStyle, maxLines = 1)
         }
 
-        // Top flap folding down from top to center rod (0..0.5)
         if (progress < 0.5f) {
             val t = progress * 2f
             val angle = -t * 90f
@@ -285,7 +287,6 @@ private fun FlipCard(
             }
         }
 
-        // Bottom flap unfolding from center rod down to bottom (0.5..1.0)
         if (progress in 0.5f..0.999f) {
             val t = (progress - 0.5f) * 2f
             val angle = (1f - t) * 90f
@@ -311,7 +312,6 @@ private fun FlipCard(
             }
         }
 
-        // Sleek 3D metallic hinge bar & side clamps across center
         if (settings.showDivider) {
             Box(
                 modifier = Modifier
